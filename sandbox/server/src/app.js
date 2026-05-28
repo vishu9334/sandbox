@@ -22,7 +22,11 @@ app.post("/api/sandbox/start", async(req, res)=>{
     const sandboxId = uuid();
     await createPod(sandboxId)
     await createService(sandboxId);
-    await redis.set(`sandbox:${sandboxId}`, "active", "EX", 60*60*24)
+    try {
+        await redis.set(`sandbox:${sandboxId}`, "active", "EX", 60 * 5);
+    } catch (error) {
+        console.error("Unable to set Redis TTL for sandbox:", error.message);
+    }
     res.status(201).json({
         message:"Sandbox environment created successfuly",
         sandboxId,
